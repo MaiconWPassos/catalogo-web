@@ -11,4 +11,4 @@ images:
   # newName e newTag são atualizados pelo workflow de CI a cada publicação.
   - name: cache-aside-web
     newName: ghcr.io/maiconwpassos/cache-aside-web
-    newTag: inicial
+    newTag: 1cd6fc71f0c714d8b40d56f63f9a438ef5006f84
