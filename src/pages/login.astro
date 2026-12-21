@@ -1,0 +1,10 @@
+---
+import Login from "../components/Login";
+import Base from "../layouts/Base.astro";
+
+const apiUrl = process.env.PUBLIC_API_URL || "http://api.localhost";
+---
+
+<Base title="Entrar · Balcão">
+  <Login client:load apiUrl={apiUrl} />
+</Base>

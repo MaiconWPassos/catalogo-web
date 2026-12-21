@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "k8s/**"
+      - "**.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          PUBLIC_API_URL: http://api.localhost
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: publish
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Definir nome da imagem
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: "{{defaultContext}}"
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Conferir se o cluster consegue baixar a imagem
+        run: |
+          repo="${IMAGE#ghcr.io/}"
+          token=$(curl -s "https://ghcr.io/token?scope=repository:$repo:pull" | jq -r '.token // empty')
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+            "https://ghcr.io/v2/$repo/manifests/$GITHUB_SHA")
+          if [ "$code" != 200 ]; then
+            echo "::error::A imagem foi publicada, mas não é pública (HTTP $code). Torne o pacote público no GitHub e rode este job de novo."
+            exit 1
+          fi
+      - name: Atualizar a tag usada pelo Argo CD
+        run: |
+          yq -i '(.images[] | select(.name == "cache-aside-web")) |= (.newName = strenv(IMAGE) | .newTag = strenv(GITHUB_SHA))' k8s/kustomization.yaml
+          kubectl kustomize k8s | grep -q "image: $IMAGE:$GITHUB_SHA"
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Publica imagem ${GITHUB_SHA::7}"
+          git pull --rebase origin main
+          git push origin HEAD:main

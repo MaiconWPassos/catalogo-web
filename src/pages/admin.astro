@@ -1,0 +1,11 @@
+---
+import Catalog from "../components/Catalog";
+import Base from "../layouts/Base.astro";
+import { loadCatalog } from "../lib/loadCatalog";
+
+const catalog = await loadCatalog();
+---
+
+<Base title="Admin · Balcão">
+  <Catalog client:load mode="admin" {...catalog} apiUrl={catalog.publicApi} />
+</Base>
