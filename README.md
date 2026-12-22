@@ -2,7 +2,7 @@
 
 Interface do catálogo. O Astro renderiza a primeira lista de produtos no servidor. Um componente React, com Zustand e React Query, cuida do catálogo, do login e do histórico.
 
-O desenho do sistema está em [catalogo](https://github.com/MaiconWPassos/cache-aside-pattern). A API está em [catalogo-api](https://github.com/MaiconWPassos/cache-aside-api).
+O desenho do sistema está em [catalogo](https://github.com/MaiconWPassos/catalogo). A API está em [catalogo-api](https://github.com/MaiconWPassos/catalogo-api).
 
 ## Papel neste sistema
 
