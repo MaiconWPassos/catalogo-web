@@ -2,7 +2,7 @@ import type { CacheSource, Product } from "./api";
 import { serverFetch } from "./serverFetch";
 
 export async function loadCatalog() {
-  const publicApi = process.env.PUBLIC_API_URL || "http://api.localhost";
+  const publicApi = process.env.PUBLIC_API_URL || "http://localhost:3000";
   const serverApi = (process.env.API_URL || publicApi).replace(/\/$/, "");
   let initialProducts: Product[] = [];
   let initialCache: CacheSource | null = null;

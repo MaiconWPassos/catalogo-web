@@ -25,12 +25,20 @@ interface UiState {
   draft: Draft;
   credentials: { login: string; password: string };
   message: string | null;
+  stockQuery: string;
+  stockPage: number;
+  stockReady: boolean;
+  confirmRemove: boolean;
   setCredentials: (patch: Partial<UiState["credentials"]>) => void;
   setDraft: (patch: Partial<Draft>) => void;
   selectProduct: (product: Product | null) => void;
   setToken: (token: string | null) => void;
   setMessage: (message: string | null) => void;
   setHydrated: (hydrated: boolean) => void;
+  setStockQuery: (stockQuery: string) => void;
+  setStockPage: (stockPage: number) => void;
+  setStockReady: (stockReady: boolean) => void;
+  setConfirmRemove: (confirmRemove: boolean) => void;
 }
 
 export const useUiStore = create<UiState>()(
@@ -42,6 +50,10 @@ export const useUiStore = create<UiState>()(
       draft: emptyDraft,
       credentials: { login: "admin", password: "" },
       message: null,
+      stockQuery: "",
+      stockPage: 1,
+      stockReady: false,
+      confirmRemove: false,
       setCredentials: (patch) =>
         set((state) => ({ credentials: { ...state.credentials, ...patch } })),
       setDraft: (patch) => set((state) => ({ draft: { ...state.draft, ...patch } })),
@@ -54,6 +66,10 @@ export const useUiStore = create<UiState>()(
       setToken: (token) => set({ token }),
       setMessage: (message) => set({ message }),
       setHydrated: (hydrated) => set({ hydrated }),
+      setStockQuery: (stockQuery) => set({ stockQuery, stockReady: true }),
+      setStockPage: (stockPage) => set({ stockPage, stockReady: true }),
+      setStockReady: (stockReady) => set({ stockReady }),
+      setConfirmRemove: (confirmRemove) => set({ confirmRemove }),
     }),
     {
       name: "cache-aside-session",

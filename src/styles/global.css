@@ -9,6 +9,7 @@
   --fill-text: #fafafa;
   --danger: #9f1239;
   --focus: 2px solid #09090b;
+  --placeholder: #52525b;
   font-family: Inter, "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--ink);
@@ -41,6 +42,10 @@ a.button {
   cursor: pointer;
 }
 
+a {
+  text-underline-offset: 0.18em;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -54,7 +59,17 @@ textarea:focus-visible {
   color: var(--ink);
 }
 
+::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
 input,
 textarea {
   caret-color: var(--ink);
+}
+
+* {
+  scrollbar-color: #a1a1aa var(--bg);
+  scrollbar-width: thin;
 }

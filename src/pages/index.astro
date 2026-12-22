@@ -7,5 +7,12 @@ const catalog = await loadCatalog();
 ---
 
 <Base title="Estoque · Balcão">
-  <Catalog client:load mode="public" {...catalog} apiUrl={catalog.publicApi} />
+  <Catalog
+    client:load
+    apiUrl={catalog.publicApi}
+    initialProducts={catalog.initialProducts}
+    initialCache={catalog.initialCache}
+    loadError={catalog.loadError}
+    loadedAt={catalog.loadedAt}
+  />
 </Base>

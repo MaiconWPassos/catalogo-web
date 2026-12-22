@@ -1,0 +1,19 @@
+---
+import AdminProductForm from "../../../components/AdminProductForm";
+import Base from "../../../layouts/Base.astro";
+import { loadAdminProduct } from "../../../lib/loadAdmin";
+
+const id = Number(Astro.params.id);
+const product = Number.isInteger(id) && id > 0 ? await loadAdminProduct(id) : null;
+const apiUrl = product?.publicApi || process.env.PUBLIC_API_URL || "http://localhost:3000";
+---
+
+<Base title="Editar produto · Admin">
+  <AdminProductForm
+    client:load
+    apiUrl={apiUrl}
+    productId={Number.isInteger(id) && id > 0 ? id : null}
+    initialProduct={product?.initialProduct ?? null}
+    loadError={product ? product.loadError : "Produto não encontrado. Volte ao estoque e escolha outro."}
+  />
+</Base>

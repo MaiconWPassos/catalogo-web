@@ -66,6 +66,7 @@ function LoginForm({ apiUrl }: LoginProps) {
           <input
             value={credentials.login}
             autoComplete="username"
+            required
             onChange={(event) => setCredentials({ login: event.target.value })}
           />
         </label>
@@ -75,10 +76,15 @@ function LoginForm({ apiUrl }: LoginProps) {
             type="password"
             value={credentials.password}
             autoComplete="current-password"
+            required
             onChange={(event) => setCredentials({ password: event.target.value })}
           />
         </label>
-        {message ? <p className="notice">{message}</p> : null}
+        {message ? (
+          <p className="notice" role="alert">
+            {message}
+          </p>
+        ) : null}
         <button className="primary" type="submit" disabled={signIn.isPending}>
           {signIn.isPending ? "Entrando…" : "Entrar"}
         </button>

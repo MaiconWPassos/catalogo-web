@@ -1,11 +1,23 @@
 ---
-import Catalog from "../components/Catalog";
+import AdminStock from "../components/AdminStock";
 import Base from "../layouts/Base.astro";
-import { loadCatalog } from "../lib/loadCatalog";
+import { loadAdminStock } from "../lib/loadAdmin";
 
-const catalog = await loadCatalog();
+const query = Astro.url.searchParams.get("q") ?? "";
+const pageParam = Number(Astro.url.searchParams.get("page") ?? "1");
+const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+const stock = await loadAdminStock(query, page);
 ---
 
-<Base title="Admin · Balcão">
-  <Catalog client:load mode="admin" {...catalog} apiUrl={catalog.publicApi} />
+<Base title="Estoque · Admin">
+  <AdminStock
+    client:load
+    apiUrl={stock.publicApi}
+    initialPage={stock.initialPage}
+    initialCache={stock.initialCache}
+    initialQuery={query}
+    initialPageNumber={page}
+    loadError={stock.loadError}
+    loadedAt={stock.loadedAt}
+  />
 </Base>

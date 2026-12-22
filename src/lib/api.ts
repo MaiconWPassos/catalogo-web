@@ -1,5 +1,5 @@
 export function apiBase(base?: string) {
-  return (base || import.meta.env.PUBLIC_API_URL || "http://api.localhost").replace(/\/$/, "");
+  return (base || import.meta.env.PUBLIC_API_URL || "http://localhost:3000").replace(/\/$/, "");
 }
 
 export interface Product {
@@ -118,8 +118,32 @@ export function logout(token: string, base?: string) {
   return request<void>("/auth/logout", { method: "POST" }, token, base);
 }
 
+export interface ProductPage {
+  items: Product[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
 export function listProducts(base?: string) {
   return request<Product[]>("/products", {}, null, base);
+}
+
+export function listProductPage(
+  query: { q?: string; page: number; pageSize: number },
+  base?: string,
+) {
+  const params = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(query.pageSize),
+  });
+  if (query.q?.trim()) params.set("q", query.q.trim());
+  return request<ProductPage>(`/products?${params.toString()}`, {}, null, base);
+}
+
+export function getProduct(id: number, base?: string) {
+  return request<Product>(`/products/${id}`, {}, null, base);
 }
 
 export function createProduct(

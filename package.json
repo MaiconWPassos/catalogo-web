@@ -1,5 +1,6 @@
 {
-  "name": "cache-aside-web",
+  "name": "catalogo-web",
+  "description": "Interface do catálogo de produtos",
   "type": "module",
   "version": "0.0.1",
   "engines": {
